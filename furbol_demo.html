@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body { margin: 0; background: #222; overflow: hidden; }
+#gameCanvas { background: #333; display: block; }
+#controls {
+    position: fixed; bottom: 20px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; gap: 25px; z-index: 10;
+}
+.ctrl-btn {
+    width: 90px; height: 90px; font-size: 40px;
+    border-radius: 50%; border: none;
+    background: rgba(0,0,0,0.5); color: white;
+    touch-action: none;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="gameCanvas"></canvas>
+
+<div id="controls">
+    <button class="ctrl-btn" id="btn-left">◀</button>
+    <button class="ctrl-btn" id="btn-right">▶</button>
+    <button class="ctrl-btn" id="btn-jump">⤒</button>
+</div>
+
+<script>
+let canvas = document.getElementById("gameCanvas");
+let ctx = canvas.getContext("2d");
+
+function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight * 0.6;
+}
+resize();
+window.addEventListener("resize", resize);
+
+let player = {
+    x: canvas.width / 2,
+    y: canvas.height - 60,
+    vy: 0,
+    onGround: true
+};
+
+let gravity = 0.7;
+let speed = 6;
+
+function moveLeft() { player.x -= speed; }
+function moveRight() { player.x += speed; }
+function jump() {
+    if (player.onGround) {
+        player.vy = -13;
+        player.onGround = false;
+    }
+}
+
+let intervalLeft = null;
+let intervalRight = null;
+
+document.getElementById("btn-left").addEventListener("touchstart", () => {
+    if (!intervalLeft) intervalLeft = setInterval(moveLeft, 16);
+});
+document.getElementById("btn-left").addEventListener("touchend", () => {
+    clearInterval(intervalLeft);
+    intervalLeft = null;
+});
+
+document.getElementById("btn-right").addEventListener("touchstart", () => {
+    if (!intervalRight) intervalRight = setInterval(moveRight, 16);
+});
+document.getElementById("btn-right").addEventListener("touchend", () => {
+    clearInterval(intervalRight);
+    intervalRight = null;
+});
+
+document.getElementById("btn-jump").addEventListener("touchstart", jump);
+
+function gameLoop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    player.vy += gravity;
+    player.y += player.vy;
+
+    if (player.y > canvas.height - 60) {
+        player.y = canvas.height - 60;
+        player.vy = 0;
+        player.onGround = true;
+    }
+
+    ctx.fillStyle = "white";
+    ctx.beginPath();
+    ctx.arc(player.x, player.y, 30, 0, Math.PI * 2);
+    ctx.fill();
+
+    requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
+</script>
+
+</body>
+</html>
